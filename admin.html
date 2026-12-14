@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Admin Panel · Shivaajyothi.Ai</title>
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#D81B60;--rose:#AD1457;--peach:#F06292;--cream:#FFF0F5;--plum:#4A0E2E;--muted:#6D3B55;--grad:linear-gradient(135deg,#880E4F,#C2185B,#EC407A)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Poppins","Noto Sans Telugu",sans-serif;background:var(--cream);color:var(--plum)}
+.hidden{display:none!important}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;border-radius:24px;padding:36px;width:min(420px,100%);box-shadow:0 20px 50px -20px rgba(194,24,91,.35);text-align:center}
+.box img{width:70px;margin:0 auto 12px}
+.box h1{font-size:22px;margin-bottom:4px}.box p{color:var(--muted);font-size:14px;margin-bottom:20px}
+input,textarea{width:100%;padding:12px 14px;border:2px solid #F6DCE4;border-radius:12px;font:inherit;background:#FFFBF9}
+input:focus,textarea:focus{outline:0;border-color:var(--pink)}
+.box input{margin-bottom:12px}
+.btn{border:0;cursor:pointer;font:600 15px inherit;font-family:inherit;padding:12px 22px;border-radius:40px;background:var(--grad);color:#fff}
+.btn.light{background:#fff;color:var(--rose);border:2px solid #F7C3D2}
+.btn.small{padding:7px 14px;font-size:13px}
+.err{color:#c62828;font-size:14px;margin-top:10px;min-height:1em}
+.top{background:#fff;box-shadow:0 4px 20px rgba(194,24,91,.08);position:sticky;top:0;z-index:5}
+.top .in{max-width:980px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{width:38px}.top h2{font-size:18px;flex:1}
+.tabs{max-width:980px;margin:18px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:10px 18px;border-radius:30px;background:#fff;border:2px solid #F6DCE4;cursor:pointer;font-weight:600;font-family:inherit;font-size:14px;color:var(--muted)}
+.tab.on{background:var(--grad);color:#fff;border-color:transparent}
+main{max-width:980px;margin:auto;padding:18px}
+.panel{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 30px -20px rgba(61,26,51,.3)}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.field small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.imgrow{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:16px;border:2px dashed #F6DCE4;border-radius:16px;margin-bottom:18px}
+.imgrow img{width:120px;height:120px;object-fit:cover;border-radius:16px;background:#FFE3D3}
+.item{border:2px solid #F6DCE4;border-radius:16px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:70px 1fr;gap:10px}
+.item .full{grid-column:1/-1}
+.item .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.item.noicon{grid-template-columns:1fr}
+h3.sub{margin:26px 0 12px;color:var(--rose)}
+.savebar{position:sticky;bottom:0;background:rgba(255,247,242,.95);backdrop-filter:blur(8px);padding:14px 18px;display:flex;justify-content:center;gap:12px;align-items:center;border-top:1px solid #F6DCE4}
+.toast{font-size:14px;color:var(--rose);font-weight:600}
+.help{background:#FFF0F4;border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted);margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginView">
+  <div class="box">
+    <img src="assets/logo.svg" alt="">
+    <h1>Admin Panel</h1>
+    <p>Shivaajyothi.Ai website మార్పులు చేయడానికి login అవ్వండి</p>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button class="btn" style="width:100%">Login</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" class="hidden">
+  <div class="top"><div class="in">
+    <img src="assets/logo.svg" alt=""><h2>Admin Panel · Shivaajyothi.Ai</h2>
+    <a class="btn light small" href="index.html" target="_blank">🌐 Website చూడండి</a>
+    <button class="btn light small" id="logout">Logout</button>
+  </div></div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="text">📝 Text</button>
+    <button class="tab" data-tab="photos">🖼️ Photos</button>
+    <button class="tab" data-tab="services">💼 Services & Cards</button>
+    <button class="tab" data-tab="contact">📞 Contact</button>
+    <button class="tab" data-tab="offer">🎁 Spin Offer</button>
+    <button class="tab" data-tab="leads">📥 Enquiries</button>
+  </div>
+
+  <main>
+    <div class="panel" id="tab-text"></div>
+    <div class="panel hidden" id="tab-photos">
+      <div class="help">📌 Photo select చేయగానే automatic గా upload అయి website లో మారుతుంది. Square / portrait photos బాగుంటాయి (1 MB లోపు).</div>
+      <div id="photoRows"></div>
+    </div>
+    <div class="panel hidden" id="tab-services">
+      <div class="help">📌 Card add / delete / edit చేసి కింద <b>Save</b> నొక్కండి. Icon కోసం ఏదైనా emoji పెట్టవచ్చు (ఉదా: 🎨 📱 💌).</div>
+      <h3 class="sub">💼 Services</h3><div id="list-services"></div><button class="btn light small" data-add="services">+ Service add చేయండి</button>
+      <h3 class="sub">👩 Small Business Women cards (animation తో)</h3><div class="help" style="margin-bottom:12px">1వ card = Saree shop animation, 2 = Tailoring, 3 = Home Foods, 4 = Beauty. Title & description మాత్రమే మార్చండి.</div><div id="list-women_items"></div><button class="btn light small" data-add="women_items">+ Card add చేయండి</button>
+      <h3 class="sub">📞 Consultation steps</h3><div id="list-consult_items"></div><button class="btn light small" data-add="consult_items">+ Step add చేయండి</button>
+      <h3 class="sub">🌸 Why Choose Me cards</h3><div id="list-why_items"></div><button class="btn light small" data-add="why_items">+ Card add చేయండి</button>
+      <h3 class="sub">🪜 Growth Journey steps</h3><div id="list-journey_items"></div><button class="btn light small" data-add="journey_items">+ Step add చేయండి</button>
+    </div>
+    <div class="panel hidden" id="tab-contact"></div>
+    <div class="panel hidden" id="tab-offer">
+      <div class="help">📌 Spin & Win wheel settings. <b>Slots left</b> ని ప్రతి సారి ఎవరైనా claim చేసిన తర్వాత మీరే తగ్గించండి (5 → 4 → 3…). 0 పెడితే wheel automatic గా hide అవుతుంది. Offer ఆపాలంటే "Offer ON?" లో <b>no</b> అని పెట్టండి.</div>
+      <div id="offerFields"></div>
+      <div class="help">🧪 <b>Testing:</b> ఒక phone / browser నుండి ఒక్కసారి మాత్రమే spin అవుతుంది. మీరు మళ్ళీ test చేయాలంటే ఈ button నొక్కండి (ఈ browser కి మాత్రమే reset అవుతుంది).<br><br><button class="btn light small" id="resetSpin">🔄 నా browser లో Spin reset</button></div>
+      <h3 class="sub">🎁 Wheel లో Prizes (కనీసం 2, best 6)</h3>
+      <div class="help" style="margin-bottom:12px">Title మాత్రమే పెట్టండి (చిన్నగా — 3-4 words). Description ఖాళీగా ఉంచవచ్చు.</div>
+      <div id="list-offer_prizes"></div><button class="btn light small" data-add="offer_prizes">+ Prize add చేయండి</button>
+    </div>
+  </main>
+
+  <div class="panel hidden" id="tab-leads" style="max-width:980px;margin:0 auto 18px">
+    <div class="help">📥 Website contact form లో వచ్చిన enquiries, Spin & Win లో గెలిచిన వాళ్ళ వివరాలు అన్నీ ఇక్కడ database లో save అవుతాయి.</div>
+    <button class="btn light small" id="refreshLeads">🔄 Refresh</button> <span id="leadCount" style="margin-left:8px;font-weight:600"></span>
+    <div id="leadList" style="margin-top:14px;display:grid;gap:10px"></div>
+  </div>
+
+  <div class="savebar"><span class="toast" id="toast"></span><button class="btn" id="saveBtn">💾 Save చేయండి</button></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="content.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const sb = window.getSupabase();
+  let C = {};
+
+  const TEXT_FIELDS = [
+    ["brand_name","Brand పేరు","Website పైన, entry screen లో కనిపిస్తుంది"],
+    ["role","Role / Title","ఉదా: Digital Marketer"],
+    ["entry_words","Entry animation words","Comma (,) తో వేరు చేయండి — ఉదా: Create,Brand,Promote,Grow"],
+    ["hero_badge","Hero badge","పైన చిన్న tag"],
+    ["hero_title","Hero heading","Website main heading"],
+    ["hero_subtitle","Hero sub text","Heading కింద 1–2 lines",true],
+    ["hero_button","Hero button text",""],
+    ["women_title","Small Business Women heading","Animated women section heading"],
+    ["women_subtitle","Small Business Women sub text","",true],
+    ["about_title","About heading",""],
+    ["about_text","About text","మీ గురించి — Enter నొక్కితే కొత్త line",true],
+    ["services_title","Services heading",""],
+    ["services_subtitle","Services sub text",""],
+    ["price_label","Price button text","ఉదా: Contact for Price"],
+    ["why_title","Why Choose Me heading",""],
+    ["journey_title","Journey heading",""],
+    ["consult_title","Consultation heading",""],
+    ["consult_subtitle","Consultation sub text",""],
+    ["cta_title","CTA heading","Pink box లో పెద్ద heading"],
+    ["cta_text","CTA text",""],
+    ["contact_title","Contact heading",""],
+    ["footer_text","Footer text",""]
+  ];
+  const CONTACT_FIELDS = [
+    ["whatsapp","WhatsApp number","Website లో number కనిపించదు — button click చేస్తే chat open అవుతుంది. Country code తో, space లేకుండా — ఉదా: 919876543210"],
+    ["email","Email",""],
+    ["location","Location","ఉదా: Hanamkonda, Telangana"],
+    ["instagram","Instagram link","Full link — https://instagram.com/..."],
+    ["youtube","YouTube link",""],
+    ["facebook","Facebook link","లేకపోతే ఖాళీగా వదిలేయండి"]
+  ];
+  const PHOTO_FIELDS = [["logo_url","Logo"],["photo_url","మీ Photo (Hero & About)"],
+    ["welcome_img_left","Entry: ఎడమ వైపు స్వాగతం woman (దండం పెడుతూ) — PNG, background లేకుండా"],
+    ["welcome_img_right","Entry: కుడి వైపు స్వాగతం woman (దండం పెడుతూ) — PNG, background లేకుండా"],
+    ["women_img_1","Women card 1 — Saree & Boutique photo"],["women_img_2","Women card 2 — Tailoring photo"],
+    ["women_img_3","Women card 3 — Home Foods photo"],["women_img_4","Women card 4 — Beauty & Mehendi photo"]];
+  const LISTS = { services:true, women_items:false, consult_items:true, why_items:true, journey_items:false, offer_prizes:false }; // value = has icon
+  let lists = {};
+  const POINTS_LISTS = ["services","women_items"];
+
+  function fieldHTML(panel, [k,label,hint,area]){
+    const d = document.createElement("div"); d.className="field";
+    d.innerHTML = `<label>${label}</label>${hint?`<small>${hint}</small>`:""}`;
+    const inp = document.createElement(area?"textarea":"input"); if(area) inp.rows=4;
+    inp.dataset.key=k; inp.value=C[k]||""; d.append(inp); panel.append(d);
+  }
+
+  function renderList(name){
+    const box = $("#list-"+name); box.innerHTML="";
+    lists[name].forEach((it,i)=>{
+      const d=document.createElement("div"); d.className="item"+(LISTS[name]?"":" noicon");
+      if(LISTS[name]){ const ic=document.createElement("input"); ic.value=it.icon||""; ic.placeholder="🎨"; ic.oninput=()=>it.icon=ic.value; d.append(ic); }
+      const t=document.createElement("input"); t.value=it.title||""; t.placeholder="Title"; t.oninput=()=>it.title=t.value; d.append(t);
+      const ds=document.createElement("textarea"); ds.className="full"; ds.rows=2; ds.value=it.desc||""; ds.placeholder="Description"; ds.oninput=()=>it.desc=ds.value; d.append(ds);
+      if(POINTS_LISTS.includes(name)){ const pl=document.createElement("small"); pl.className="full"; pl.textContent="Click చేస్తే popup లో వచ్చే points (ఒక్కో line కి ఒక point):"; const pt=document.createElement("textarea"); pt.className="full"; pt.rows=4; pt.value=it.points||""; pt.placeholder="Point 1\nPoint 2\nPoint 3"; pt.oninput=()=>it.points=pt.value; d.append(pl,pt); }
+      const a=document.createElement("div"); a.className="acts";
+      const up=btn("↑",()=>{ if(i>0){[lists[name][i-1],lists[name][i]]=[lists[name][i],lists[name][i-1]];renderList(name);} });
+      const del=btn("🗑 Delete",()=>{ lists[name].splice(i,1); renderList(name); });
+      a.append(up,del); d.append(a); box.append(d);
+    });
+  }
+  function btn(t,f){ const b=document.createElement("button"); b.className="btn light small"; b.textContent=t; b.onclick=f; return b; }
+
+  function renderPhotos(){
+    const box=$("#photoRows"); box.innerHTML="";
+    PHOTO_FIELDS.forEach(([k,label])=>{
+      const r=document.createElement("div"); r.className="imgrow";
+      r.innerHTML=`<img src="${C[k]||"assets/logo.svg"}" id="prev-${k}"><div style="flex:1"><label style="font-weight:600">${label}</label><br><br><input type="file" accept="image/*" data-photo="${k}"> ${C[k]&&k.match(/welcome|women_img/)?`<button class="btn light small" data-clear="${k}">✖ Remove (animation వాడండి)</button>`:""}</div>`;
+      box.append(r);
+    });
+    document.querySelectorAll("[data-photo]").forEach(inp=>inp.onchange=()=>uploadPhoto(inp.dataset.photo,inp.files[0]));
+    document.querySelectorAll("[data-clear]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.clear; C[k]=""; const {error}=await sb.from("site_content").upsert({key:k,value:""}); toast(error?"❌ "+error.message:"✅ Removed"); renderPhotos(); });
+  }
+
+  async function uploadPhoto(key,file){
+    if(!file) return;
+    toast("Upload అవుతోంది…");
+    const ext=(file.name.split(".").pop()||"png").toLowerCase();
+    const path=`${key}-${Date.now()}.${ext}`;
+    const {error}=await sb.storage.from("site-images").upload(path,file,{upsert:true,contentType:file.type});
+    if(error){ toast("❌ Upload fail: "+error.message); return; }
+    const url=sb.storage.from("site-images").getPublicUrl(path).data.publicUrl;
+    C[key]=url; $("#prev-"+key).src=url;
+    const {error:e2}=await sb.from("site_content").upsert({key,value:url});
+    toast(e2?"❌ Save fail: "+e2.message:"✅ Photo update అయింది!");
+  }
+
+  async function save(){
+    const rows=[];
+    document.querySelectorAll("[data-key]").forEach(i=>rows.push({key:i.dataset.key,value:i.value.trim()}));
+    Object.keys(LISTS).forEach(n=>rows.push({key:n,value:JSON.stringify(lists[n].filter(x=>(x.title||"").trim()))}));
+    toast("Save అవుతోంది…");
+    const {error}=await sb.from("site_content").upsert(rows);
+    toast(error?"❌ Error: "+error.message:"✅ Save అయింది! Website refresh చేసి చూడండి.");
+  }
+
+  let tt; function toast(m){ $("#toast").textContent=m; clearTimeout(tt); tt=setTimeout(()=>$("#toast").textContent="",6000); }
+
+  async function openDash(){
+    $("#loginView").classList.add("hidden"); $("#dash").classList.remove("hidden");
+    C = await window.loadContent();
+    const tp=$("#tab-text"); tp.innerHTML=""; TEXT_FIELDS.forEach(f=>fieldHTML(tp,f));
+    const cp=$("#tab-contact"); cp.innerHTML=""; CONTACT_FIELDS.forEach(f=>fieldHTML(cp,f));
+    const of=$("#offerFields"); of.innerHTML=""; [["offer_enabled","Offer ON?","yes / no"],["offer_title","Offer heading",""],["offer_subtitle","Offer sub text","",true],["offer_slots_left","Slots left","ఎంత మందికి మిగిలింది — ఉదా: 5"]].forEach(f=>fieldHTML(of,f));
+    Object.keys(LISTS).forEach(n=>{ lists[n]=window.parseList(C[n]); renderList(n); });
+    renderPhotos();
+  }
+
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{ const n=b.dataset.add; lists[n].push({icon:"✨",title:"",desc:""}); renderList(n); });
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on")); t.classList.add("on");
+    document.querySelectorAll("main .panel, #tab-leads").forEach(p=>p.classList.add("hidden")); $("#tab-"+t.dataset.tab).classList.remove("hidden");
+  });
+  $("#saveBtn").onclick=save;
+  $("#resetSpin").onclick=()=>{ try{ localStorage.removeItem("sj_prize"); toast("✅ Spin reset అయింది — website ఓపెన్ చేసి మళ్ళీ spin చేయండి"); }catch(e){ toast("❌ Reset కాలేదు"); } };
+
+  async function loadLeads(){
+    const box=$("#leadList"); box.textContent="Loading…";
+    const {data,error}=await sb.from("leads").select("*").order("created_at",{ascending:false}).limit(200);
+    box.innerHTML="";
+    if(error){ box.textContent="❌ "+error.message; return; }
+    $("#leadCount").textContent=data.length+" enquiries";
+    if(!data.length){ box.textContent="ఇంకా enquiries రాలేదు."; return; }
+    data.forEach(r=>{
+      const c=document.createElement("div"); c.className="item noicon"; c.style.gridTemplateColumns="1fr";
+      const when=new Date(r.created_at).toLocaleString("en-IN");
+      const lines=[["🗓",when],["📌",r.source],["👤",r.name],["📞",r.phone],["🏪",r.business],["💼",r.service],["💬",r.message]].filter(x=>x[1]);
+      lines.forEach(([ic,v])=>{ const p=document.createElement("div"); p.textContent=ic+" "+v; c.append(p); });
+      const acts=document.createElement("div"); acts.className="acts";
+      if(r.phone){ const a=document.createElement("a"); a.className="btn small"; a.textContent="💬 WhatsApp"; a.target="_blank"; a.href="https://wa.me/"+(String(r.phone).replace(/\D/g,"").length===10?"91":"")+String(r.phone).replace(/\D/g,""); acts.append(a); }
+      acts.append(btn("🗑 Delete",async()=>{ await sb.from("leads").delete().eq("id",r.id); loadLeads(); }));
+      c.append(acts); box.append(c);
+    });
+  }
+  $("#refreshLeads").onclick=loadLeads;
+  document.querySelector('[data-tab="leads"]').addEventListener("click",loadLeads);
+
+  if(!sb){ $("#loginErr").textContent="⚠️ config.js లో Supabase URL & Key add చేయలేదు. Setup Guide Step 3 చూడండి."; return; }
+
+  $("#loginForm").onsubmit=async e=>{
+    e.preventDefault(); $("#loginErr").textContent="";
+    const {error}=await sb.auth.signInWithPassword({email:$("#email").value,password:$("#password").value});
+    if(error) $("#loginErr").textContent="❌ Email లేదా Password తప్పు";
+    else openDash();
+  };
+  $("#logout").onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
+  sb.auth.getSession().then(({data})=>{ if(data.session) openDash(); });
+})();
+</script>
+</body>
+</html>
