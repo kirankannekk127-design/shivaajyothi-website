@@ -44,6 +44,21 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
 .savebar{position:sticky;bottom:0;background:rgba(255,247,242,.95);backdrop-filter:blur(8px);padding:14px 18px;display:flex;justify-content:center;gap:12px;align-items:center;border-top:1px solid #F6DCE4}
 .toast{font-size:14px;color:var(--rose);font-weight:600}
 .help{background:#FFF0F4;border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted);margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{border-radius:18px;padding:16px;color:#fff;cursor:pointer;transition:transform .2s;border:3px solid transparent}
+.stat:hover{transform:translateY(-3px)}.stat.sel{border-color:#FFD36B}
+.stat b{display:block;font-size:32px;line-height:1.1}.stat span{font-size:13px;opacity:.95}
+.stat.total{background:var(--grad)}.stat.open{background:linear-gradient(135deg,#E65100,#FB8C00)}
+.stat.closed{background:linear-gradient(135deg,#1B5E20,#43A047)}.stat.rate{background:linear-gradient(135deg,#4A148C,#8E24AA);cursor:default}
+.lead{border:2px solid #F6DCE4;border-left-width:6px;border-radius:16px;padding:14px 16px;display:grid;gap:4px;font-size:14px}
+.lead.open{border-left-color:#FB8C00}.lead.closed{border-left-color:#43A047;background:#F6FBF6}
+.lead .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.lead .nm{font-weight:700;font-size:16px}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;color:#fff}
+.badge.open{background:#FB8C00}.badge.closed{background:#43A047}
+.lead .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn.green{background:linear-gradient(135deg,#1B5E20,#43A047)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -72,16 +87,16 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
   </div></div>
 
   <div class="tabs">
-    <button class="tab on" data-tab="text">📝 Text</button>
+    <button class="tab on" data-tab="leads">📥 Leads</button>
+    <button class="tab" data-tab="text">📝 Text</button>
     <button class="tab" data-tab="photos">🖼️ Photos</button>
     <button class="tab" data-tab="services">💼 Services & Cards</button>
     <button class="tab" data-tab="contact">📞 Contact</button>
     <button class="tab" data-tab="offer">🎁 Spin Offer</button>
-    <button class="tab" data-tab="leads">📥 Enquiries</button>
   </div>
 
   <main>
-    <div class="panel" id="tab-text"></div>
+    <div class="panel hidden" id="tab-text"></div>
     <div class="panel hidden" id="tab-photos">
       <div class="help">📌 Photo select చేయగానే automatic గా upload అయి website లో మారుతుంది. Square / portrait photos బాగుంటాయి (1 MB లోపు).</div>
       <div id="photoRows"></div>
@@ -105,13 +120,22 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
     </div>
   </main>
 
-  <div class="panel hidden" id="tab-leads" style="max-width:980px;margin:0 auto 18px">
-    <div class="help">📥 Website contact form లో వచ్చిన enquiries, Spin & Win లో గెలిచిన వాళ్ళ వివరాలు అన్నీ ఇక్కడ database లో save అవుతాయి.</div>
-    <button class="btn light small" id="refreshLeads">🔄 Refresh</button> <span id="leadCount" style="margin-left:8px;font-weight:600"></span>
+  <div class="panel" id="tab-leads" style="max-width:944px;margin:0 auto 18px">
+    <div class="stats">
+      <div class="stat total" data-filter="all"><b id="stTotal">0</b><span>మొత్తం Leads</span></div>
+      <div class="stat open" data-filter="open"><b id="stOpen">0</b><span>Open · contact చేయాలి</span></div>
+      <div class="stat closed" data-filter="closed"><b id="stClosed">0</b><span>Closed ✅</span></div>
+      <div class="stat rate"><b id="stRate">0%</b><span>Closing rate</span></div>
+    </div>
+    <div class="help" style="margin-bottom:14px">📧 Email alerts పంపినవి: <b id="stMail">0</b> · Call చేసి మాట్లాడాక <b>✅ Closed గా మార్చు</b> నొక్కండి.</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn light small" id="refreshLeads">🔄 Refresh</button>
+      <span id="leadCount" style="font-weight:600;color:var(--muted)"></span>
+    </div>
     <div id="leadList" style="margin-top:14px;display:grid;gap:10px"></div>
   </div>
 
-  <div class="savebar"><span class="toast" id="toast"></span><button class="btn" id="saveBtn">💾 Save చేయండి</button></div>
+  <div class="savebar hidden" id="savebar"><span class="toast" id="toast"></span><button class="btn" id="saveBtn">💾 Save చేయండి</button></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -230,34 +254,72 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
     const of=$("#offerFields"); of.innerHTML=""; [["offer_enabled","Offer ON?","yes / no"],["offer_title","Offer heading",""],["offer_subtitle","Offer sub text","",true],["offer_slots_left","Slots left","ఎంత మందికి మిగిలింది — ఉదా: 5"]].forEach(f=>fieldHTML(of,f));
     Object.keys(LISTS).forEach(n=>{ lists[n]=window.parseList(C[n]); renderList(n); });
     renderPhotos();
+    loadLeads();
   }
 
   document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{ const n=b.dataset.add; lists[n].push({icon:"✨",title:"",desc:""}); renderList(n); });
   document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
     document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on")); t.classList.add("on");
     document.querySelectorAll("main .panel, #tab-leads").forEach(p=>p.classList.add("hidden")); $("#tab-"+t.dataset.tab).classList.remove("hidden");
+    $("#savebar").classList.toggle("hidden", t.dataset.tab==="leads" || t.dataset.tab==="photos");
   });
   $("#saveBtn").onclick=save;
   $("#resetSpin").onclick=()=>{ try{ localStorage.removeItem("sj_prize"); toast("✅ Spin reset అయింది — website ఓపెన్ చేసి మళ్ళీ spin చేయండి"); }catch(e){ toast("❌ Reset కాలేదు"); } };
 
+  let allLeads=[], leadFilter="all";
+  const stOf = r => (r.status==="closed" ? "closed" : "open");
+
   async function loadLeads(){
     const box=$("#leadList"); box.textContent="Loading…";
-    const {data,error}=await sb.from("leads").select("*").order("created_at",{ascending:false}).limit(200);
-    box.innerHTML="";
+    const {data,error}=await sb.from("leads").select("*").order("created_at",{ascending:false}).limit(500);
     if(error){ box.textContent="❌ "+error.message; return; }
-    $("#leadCount").textContent=data.length+" enquiries";
-    if(!data.length){ box.textContent="ఇంకా enquiries రాలేదు."; return; }
-    data.forEach(r=>{
-      const c=document.createElement("div"); c.className="item noicon"; c.style.gridTemplateColumns="1fr";
-      const when=new Date(r.created_at).toLocaleString("en-IN");
-      const lines=[["🗓",when],["📌",r.source],["👤",r.name],["📞",r.phone],["🏪",r.business],["💼",r.service],["💬",r.message]].filter(x=>x[1]);
-      lines.forEach(([ic,v])=>{ const p=document.createElement("div"); p.textContent=ic+" "+v; c.append(p); });
+    allLeads=data; renderLeads();
+  }
+
+  function renderLeads(){
+    const total=allLeads.length, closed=allLeads.filter(r=>stOf(r)==="closed").length, open=total-closed;
+    $("#stTotal").textContent=total; $("#stOpen").textContent=open; $("#stClosed").textContent=closed;
+    $("#stRate").textContent=total?Math.round(closed*100/total)+"%":"0%";
+    $("#stMail").textContent=allLeads.filter(r=>r.notified).length;
+    document.querySelectorAll(".stat[data-filter]").forEach(s=>s.classList.toggle("sel",s.dataset.filter===leadFilter));
+    const list=leadFilter==="all"?allLeads:allLeads.filter(r=>stOf(r)===leadFilter);
+    const names={all:"అన్ని leads",open:"Open leads",closed:"Closed leads"};
+    $("#leadCount").textContent=names[leadFilter]+" · "+list.length;
+    const box=$("#leadList"); box.innerHTML="";
+    if(!list.length){ box.textContent=leadFilter==="open"?"🎉 Open leads ఏమీ లేవు — అందరినీ contact చేశారు!":"ఇంకా leads రాలేదు."; return; }
+    list.forEach(r=>{
+      const st=stOf(r), c=document.createElement("div"); c.className="lead "+st;
+      const hd=document.createElement("div"); hd.className="hd";
+      const nm=document.createElement("span"); nm.className="nm"; nm.textContent="👤 "+(r.name||"(పేరు లేదు)");
+      const bd=document.createElement("span"); bd.className="badge "+st; bd.textContent=st==="closed"?"✅ Closed":"🟠 Open";
+      hd.append(nm,bd); c.append(hd);
+      const when=new Date(r.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+      [["🗓",when],["✉️",r.email],["📞",r.phone],["🏪",r.business],["💼",r.service],["💬",r.message],["📌",r.source]].filter(x=>x[1]).forEach(([ic,v])=>{ const p=document.createElement("div"); p.textContent=ic+" "+v; c.append(p); });
+      if(r.notified){ const p=document.createElement("div"); p.style.color="#6D3B55"; p.style.fontSize="12.5px"; p.textContent="📧 Email alert మీకు పంపబడింది"; c.append(p); }
+      if(st==="closed"&&r.closed_at){ const p=document.createElement("div"); p.style.color="#2E7D32"; p.textContent="✅ Closed on "+new Date(r.closed_at).toLocaleDateString("en-IN",{dateStyle:"medium"}); c.append(p); }
       const acts=document.createElement("div"); acts.className="acts";
-      if(r.phone){ const a=document.createElement("a"); a.className="btn small"; a.textContent="💬 WhatsApp"; a.target="_blank"; a.href="https://wa.me/"+(String(r.phone).replace(/\D/g,"").length===10?"91":"")+String(r.phone).replace(/\D/g,""); acts.append(a); }
-      acts.append(btn("🗑 Delete",async()=>{ await sb.from("leads").delete().eq("id",r.id); loadLeads(); }));
+      const digits=String(r.phone||"").replace(/\D/g,""), full=(digits.length===10?"91":"")+digits;
+      if(digits){
+        const w=document.createElement("a"); w.className="btn small"; w.textContent="💬 WhatsApp"; w.target="_blank"; w.rel="noopener"; w.href="https://wa.me/"+full; acts.append(w);
+        const t=document.createElement("a"); t.className="btn light small"; t.textContent="📞 Call"; t.href="tel:+"+full; acts.append(t);
+      }
+      if(r.email){ const m=document.createElement("a"); m.className="btn light small"; m.textContent="✉️ Email reply"; m.href="mailto:"+encodeURIComponent(r.email).replace(/%40/g,"@")+"?subject="+encodeURIComponent("Shivaajyothi.Ai – మీ enquiry గురించి")+"&body="+encodeURIComponent("నమస్తే "+(r.name||"")+" గారు,\n\nమీ enquiry కి ధన్యవాదాలు. "); acts.append(m); }
+      const tg=document.createElement("button"); tg.className="btn small"+(st==="open"?" green":" light");
+      tg.textContent=st==="open"?"✅ Closed గా మార్చు":"↩ మళ్ళీ Open చేయి";
+      tg.onclick=()=>setStatus(r, st==="open"?"closed":"open", tg); acts.append(tg);
+      acts.append(btn("🗑 Delete",async()=>{ if(!confirm((r.name||"ఈ lead")+" ని పూర్తిగా delete చేయాలా? మళ్ళీ తిరిగి రాదు.")) return; const {error}=await sb.from("leads").delete().eq("id",r.id); if(error) toast("❌ "+error.message); loadLeads(); }));
       c.append(acts); box.append(c);
     });
   }
+
+  async function setStatus(r, status, b){
+    b.disabled=true;
+    const {error}=await sb.from("leads").update({status, closed_at: status==="closed"?new Date().toISOString():null}).eq("id",r.id);
+    if(error){ b.disabled=false; alert("❌ Status మార్చలేకపోయాం. Supabase లో 'supabase-leads-status.sql' Run చేశారా?\n\n"+error.message); return; }
+    r.status=status; r.closed_at=status==="closed"?new Date().toISOString():null; renderLeads();
+  }
+
+  document.querySelectorAll(".stat[data-filter]").forEach(s=>s.onclick=()=>{ leadFilter=s.dataset.filter; renderLeads(); });
   $("#refreshLeads").onclick=loadLeads;
   document.querySelector('[data-tab="leads"]').addEventListener("click",loadLeads);
 

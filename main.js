@@ -157,7 +157,7 @@
   }
   $("#infoClose").onclick = () => $("#infoModal").classList.add("hidden");
   $("#infoModal").onclick = e => { if (e.target.id === "infoModal") $("#infoModal").classList.add("hidden"); };
-  addEventListener("keydown", e => { if (e.key === "Escape") { $("#infoModal").classList.add("hidden"); $("#spinModal").classList.add("hidden"); } });
+  addEventListener("keydown", e => { if (e.key === "Escape") { $("#infoModal").classList.add("hidden"); $("#spinModal").classList.add("hidden"); $("#thanksModal").classList.add("hidden"); } });
 
   // ---------- Spin & Win offer ----------
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -281,16 +281,47 @@
   // ---------- Contact form → WhatsApp ----------
   async function saveLead(row) {
     const sb = window.getSupabase(); if (!sb) return false;
-    try { const { error } = await sb.from("leads").insert(row); return !error; } catch (e) { return false; }
+    try {
+      let { error } = await sb.from("leads").insert(row);
+      // Database లో email column ఇంకా లేకపోతే — email లేకుండా save చేస్తాం (lead పోకూడదు)
+      if (error && /email/i.test(error.message || "") && /column/i.test(error.message || "")) {
+        const { email, ...rest } = row; ({ error } = await sb.from("leads").insert(rest));
+      }
+      if (!error) return true;
+      // అదే నంబర్ నుంచి 2 నిమిషాల్లో మళ్ళీ Send నొక్కితే — ముందు పంపింది ఇప్పటికే save అయింది
+      return /wait a moment/i.test(error.message || "") ? "dup" : false;
+    } catch (e) { return false; }
   }
-  $("#contactForm").onsubmit = e => {
+  function closeThanks() { $("#thanksModal").classList.add("hidden"); }
+  $("#thanksClose").onclick = closeThanks;
+  $("#thanksOk").onclick = closeThanks;
+  $("#thanksModal").onclick = e => { if (e.target.id === "thanksModal") closeThanks(); };
+
+  let sending = false;
+  $("#contactForm").onsubmit = async e => {
     e.preventDefault();
-    saveLead({ name: $("#fName").value, phone: $("#fPhone").value, business: $("#fBiz").value, service: $("#fService").value, message: $("#fMsg").value, source: "contact form" });
-    const msg = "Hi Shivaajyothi 🙏\nName: " + $("#fName").value + "\nBusiness: " + $("#fBiz").value +
-      "\nPhone: " + $("#fPhone").value + "\nService: " + $("#fService").value + "\nMessage: " + $("#fMsg").value;
-    if (!waNumber()) { $("#formMsg").textContent = "క్షమించండి, ప్రస్తుతం message పంపలేము. దయచేసి Instagram లో contact చేయండి."; return; }
-    window.open(waUrl(msg), "_blank");
-    $("#formMsg").textContent = "Thank you! WhatsApp open అవుతోంది…";
+    if (sending) return;
+    const v = id => $(id).value.trim();
+    const row = { name: v("#fName"), email: v("#fEmail"), phone: v("#fPhone"), business: v("#fBiz"), service: v("#fService"), message: v("#fMsg"), source: "contact form" };
+    const btn = $("#fSend"), label = btn.textContent;
+    sending = true; btn.disabled = true; btn.textContent = "⏳ Send అవుతోంది…"; $("#formMsg").textContent = "";
+    const ok = await saveLead(row);
+    sending = false; btn.disabled = false; btn.textContent = label;
+    const msg = "Hi Shivaajyothi 🙏\nName: " + row.name + "\nEmail: " + row.email + "\nBusiness: " + row.business +
+      "\nPhone: " + row.phone + "\nService: " + row.service + "\nMessage: " + row.message;
+    if (!ok) {
+      if (waNumber()) { window.open(waUrl(msg), "_blank"); $("#formMsg").textContent = "WhatsApp లో message పంపండి — త్వరగా reply ఇస్తాను 🙏"; }
+      else $("#formMsg").textContent = "❌ క్షమించండి, ఇప్పుడు send కాలేదు. కాసేపాగి మళ్ళీ try చేయండి, లేదా Instagram లో message చేయండి.";
+      return;
+    }
+    // మీకు Email notification (Resend) — fail అయినా visitor కి ఏ problem ఉండదు
+    if (ok === true) try { fetch("/api/notify-lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row), keepalive: true }).catch(() => {}); } catch (e) {}
+    $("#thanksName").textContent = row.name ? ", " + row.name : "";
+    const wa = $("#thanksWa");
+    if (waNumber()) { wa.href = waUrl(msg); wa.classList.remove("hidden"); } else wa.classList.add("hidden");
+    $("#thanksModal").classList.remove("hidden");
+    confetti();
+    $("#contactForm").reset();
   };
 
   render();

@@ -166,11 +166,12 @@
       </div>
       <form class="contact reveal" id="contactForm">
         <div><label>మీ పేరు / Your Name</label><input id="fName" required placeholder="ఉదా: Lakshmi"></div>
-        <div><label>Phone number</label><input id="fPhone" type="tel" placeholder="ఉదా: 98xxxxxx10"></div>
+        <div><label>Email</label><input id="fEmail" type="email" required maxlength="120" placeholder="ఉదా: lakshmi@gmail.com"></div>
+        <div><label>Phone number</label><input id="fPhone" type="tel" required inputmode="tel" pattern="[0-9+\s\-]{10,15}" title="10 అంకెల phone number" placeholder="ఉదా: 98xxxxxx10"></div>
         <div><label>Business పేరు / Type</label><input id="fBiz" placeholder="ఉదా: Boutique, Home Foods, Beauty Parlour"></div>
         <div><label>ఏ service కావాలి?</label><select id="fService"></select></div>
         <div><label>Message</label><textarea id="fMsg" rows="3" placeholder="మీ requirement చెప్పండి..."></textarea></div>
-        <button class="btn btn-primary" type="submit">💬 WhatsApp లో Send చేయండి</button>
+        <button class="btn btn-primary" type="submit" id="fSend">📩 Send చేయండి</button>
         <div class="form-msg" id="formMsg"></div>
       </form>
     </div>
@@ -187,6 +188,22 @@
 <!-- ============ DETAIL POPUP ============ -->
 <div class="info-modal hidden" id="infoModal" role="dialog" aria-modal="true">
   <div class="info-box"><button class="spin-close" id="infoClose" aria-label="Close">✕</button><div id="infoBody"></div></div>
+</div>
+
+<!-- ============ THANK YOU POPUP ============ -->
+<div class="thanks-modal hidden" id="thanksModal" role="dialog" aria-modal="true" aria-labelledby="thanksTitle">
+  <div class="thanks-box">
+    <button class="spin-close" id="thanksClose" aria-label="Close">✕</button>
+    <div class="tick"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+    <h3 id="thanksTitle">ధన్యవాదాలు<span id="thanksName"></span>! 🙏</h3>
+    <p class="thanks-main">మీ వివరాలు <b>విజయవంతంగా అందాయి</b> ✅</p>
+    <p class="thanks-sub">24 గంటల్లో నేను మీ phone / email కి contact చేస్తాను.<br>మీ business growth journey ఇక్కడి నుంచే మొదలు 🌱</p>
+    <p class="thanks-sub" style="font-size:13px;margin-top:-12px">Your enquiry has been received. Shivaajyothi will reach out to you soon.</p>
+    <div class="thanks-acts">
+      <a class="btn btn-primary hidden" id="thanksWa" target="_blank" rel="noopener">💬 వెంటనే WhatsApp లో మాట్లాడండి</a>
+      <button class="btn btn-ghost" id="thanksOk">సరే 👍</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============ SPIN & WIN OFFER ============ -->
@@ -215,5 +232,7 @@
 <script src="content.js"></script>
 <script src="women.js"></script>
 <script src="main.js"></script>
+<!-- Vercel Web Analytics: ఎంతమంది visit చేశారో లెక్క (website లో ఏమీ కనిపించదు) -->
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
