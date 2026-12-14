@@ -127,7 +127,7 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
       <div class="stat closed" data-filter="closed"><b id="stClosed">0</b><span>Closed ✅</span></div>
       <div class="stat rate"><b id="stRate">0%</b><span>Closing rate</span></div>
     </div>
-    <div class="help" style="margin-bottom:14px">📧 Email alerts పంపినవి: <b id="stMail">0</b> · Call చేసి మాట్లాడాక <b>✅ Closed గా మార్చు</b> నొక్కండి.</div>
+    <div class="help" style="margin-bottom:14px">📧 మీకు వచ్చిన alerts: <b id="stMail">0</b> · 💌 Thank-you cards పంపినవి: <b id="stThanks">0</b> · Call చేసి మాట్లాడాక <b>✅ Closed గా మార్చు</b> నొక్కండి.</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn light small" id="refreshLeads">🔄 Refresh</button>
       <span id="leadCount" style="font-weight:600;color:var(--muted)"></span>
@@ -281,6 +281,7 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
     $("#stTotal").textContent=total; $("#stOpen").textContent=open; $("#stClosed").textContent=closed;
     $("#stRate").textContent=total?Math.round(closed*100/total)+"%":"0%";
     $("#stMail").textContent=allLeads.filter(r=>r.notified).length;
+    $("#stThanks").textContent=allLeads.filter(r=>r.thankyou_sent).length;
     document.querySelectorAll(".stat[data-filter]").forEach(s=>s.classList.toggle("sel",s.dataset.filter===leadFilter));
     const list=leadFilter==="all"?allLeads:allLeads.filter(r=>stOf(r)===leadFilter);
     const names={all:"అన్ని leads",open:"Open leads",closed:"Closed leads"};
@@ -295,7 +296,11 @@ h3.sub{margin:26px 0 12px;color:var(--rose)}
       hd.append(nm,bd); c.append(hd);
       const when=new Date(r.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
       [["🗓",when],["✉️",r.email],["📞",r.phone],["🏪",r.business],["💼",r.service],["💬",r.message],["📌",r.source]].filter(x=>x[1]).forEach(([ic,v])=>{ const p=document.createElement("div"); p.textContent=ic+" "+v; c.append(p); });
-      if(r.notified){ const p=document.createElement("div"); p.style.color="#6D3B55"; p.style.fontSize="12.5px"; p.textContent="📧 Email alert మీకు పంపబడింది"; c.append(p); }
+      if(r.notified||r.thankyou_sent){ const p=document.createElement("div"); p.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px";
+        const chip=(t,ok)=>{ const s=document.createElement("span"); s.textContent=t; s.style.cssText="font-size:12px;font-weight:600;padding:3px 10px;border-radius:14px;"+(ok?"background:#E8F5E9;color:#2E7D32":"background:#FFF3E0;color:#E65100"); return s; };
+        if(r.notified) p.append(chip("📧 మీకు alert వచ్చింది",true));
+        if(r.email) p.append(r.thankyou_sent?chip("Thank you email పంపబడింది ✅",true):chip("Thank you email వెళ్ళలేదు",false));
+        c.append(p); }
       if(st==="closed"&&r.closed_at){ const p=document.createElement("div"); p.style.color="#2E7D32"; p.textContent="✅ Closed on "+new Date(r.closed_at).toLocaleDateString("en-IN",{dateStyle:"medium"}); c.append(p); }
       const acts=document.createElement("div"); acts.className="acts";
       const digits=String(r.phone||"").replace(/\D/g,""), full=(digits.length===10?"91":"")+digits;

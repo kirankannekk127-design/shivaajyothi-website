@@ -1,0 +1,8 @@
+{
+  "name": "shivaajyothi-website",
+  "private": true,
+  "description": "Shivaajyothi.Ai website — email function needs nodemailer",
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
