@@ -67,23 +67,19 @@ function ownerHtml(lead) {
 
 function thankYouHtml(lead, links) {
   const name = esc(lead.name);
+  // బటన్లు — website లోని buttons లాగే (pink primary + white ghost)
   const wa = links.whatsapp
-    ? `<a href="https://wa.me/${links.whatsapp}" style="display:inline-block;background:#25D366;color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:30px;font-weight:700;font-size:15px;margin:6px">💬 WhatsApp</a>` : "";
-  const ig = `<a href="${esc(links.instagram)}" style="display:inline-block;background:#C2185B;background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF);color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:30px;font-weight:700;font-size:15px;margin:6px">📸 Instagram</a>`;
+    ? `<a href="https://wa.me/${links.whatsapp}" style="display:inline-block;background:#C2185B;background:linear-gradient(135deg,#880E4F,#C2185B,#EC407A);color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:50px;font-weight:700;font-size:15px;margin:6px">💬 WhatsApp</a>` : "";
+  const ig = `<a href="${esc(links.instagram)}" style="display:inline-block;background:#ffffff;color:#AD1457;border:2px solid #F48FB1;text-decoration:none;padding:11px 26px;border-radius:50px;font-weight:700;font-size:15px;margin:6px">📸 Instagram</a>`;
   return `
   <div style="margin:0;padding:28px 12px;background:#FCE4EC;font-family:'Noto Sans Telugu','Poppins',Arial,sans-serif">
     <div style="max-width:540px;margin:auto;background:#ffffff;border-radius:26px;overflow:hidden;box-shadow:0 14px 40px rgba(136,14,79,.18)">
-      <div style="background:#AD1457;background:linear-gradient(135deg,#880E4F 0%,#C2185B 50%,#EC407A 100%);padding:28px 24px 70px;text-align:center;color:#ffffff">
-        <div style="display:inline-block;width:54px;height:54px;line-height:54px;border-radius:50%;background:#ffffff;color:#C2185B;font-weight:800;font-size:20px;font-family:Georgia,serif">SJ</div>
-        <div style="font-size:24px;font-weight:700;margin-top:10px;font-family:Georgia,serif;letter-spacing:.5px">Shivaajyothi.Ai</div>
-        <div style="font-size:12px;letter-spacing:3px;opacity:.9;margin-top:2px">DIGITAL MARKETER</div>
+      <div style="background:#AD1457;background:linear-gradient(135deg,#880E4F 0%,#C2185B 45%,#EC407A 100%);padding:30px 24px 32px;text-align:center;color:#ffffff">
+        <div style="font-size:26px;font-weight:700;font-family:Georgia,'Playfair Display',serif;letter-spacing:.5px">Shivaajyothi.Ai</div>
+        <div style="font-size:12px;letter-spacing:3px;opacity:.9;margin-top:4px">DIGITAL MARKETER · HANAMKONDA</div>
       </div>
-      <div style="text-align:center;margin-top:-58px">
-        <img src="${SITE}/assets/shivaajyothi-photo.jpg" width="116" height="116" alt="Shivaajyothi"
-             style="width:116px;height:116px;border-radius:50%;border:5px solid #ffffff;object-fit:cover;box-shadow:0 8px 20px rgba(136,14,79,.3)">
-      </div>
-      <div style="padding:14px 30px 30px;text-align:center">
-        <div style="font-size:40px;line-height:1;margin:6px 0">🙏</div>
+      <div style="padding:26px 30px 30px;text-align:center">
+        <div style="font-size:44px;line-height:1;margin:4px 0 6px">🙏</div>
         <h1 style="margin:6px 0 4px;font-size:26px;color:#AD1457;font-family:Georgia,serif">Thank You!</h1>
         <p style="font-size:18px;color:#4A0E2E;margin:14px 0 6px;line-height:1.6">నమస్తే <b>${name}</b> గారు,</p>
         <p style="font-size:16px;color:#4A0E2E;margin:0 0 6px;line-height:1.7">మీ enquiry మాకు చేరింది. ✅<br>త్వరలో మిమ్మల్ని contact చేస్తాను.</p>
