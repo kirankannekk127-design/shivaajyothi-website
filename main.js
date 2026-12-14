@@ -216,7 +216,7 @@
     const n = prizes.length, seg = 360 / n, idx = Math.floor(Math.random() * n);
     const target = 360 - (idx * seg + seg / 2) + (Math.random() - 0.5) * seg * 0.6;
     rot += 360 * 6 + ((target - (rot % 360)) + 360) % 360;
-    $("#wheel").style.transform = "rotate(" + rot + "deg)";
+    $("#wheel svg").style.transform = "rotate(" + rot + "deg)";
     setTimeout(async () => {
       spinning = false; store.set("sj_prize", prizes[idx]); showResult(prizes[idx], true); confetti();
       const sb = window.getSupabase();
@@ -288,7 +288,7 @@
     saveLead({ name: $("#fName").value, phone: $("#fPhone").value, business: $("#fBiz").value, service: $("#fService").value, message: $("#fMsg").value, source: "contact form" });
     const msg = "Hi Shivaajyothi 🙏\nName: " + $("#fName").value + "\nBusiness: " + $("#fBiz").value +
       "\nPhone: " + $("#fPhone").value + "\nService: " + $("#fService").value + "\nMessage: " + $("#fMsg").value;
-    if (!waNumber()) { $("#formMsg").textContent = "WhatsApp number ఇంకా add చేయలేదు (Admin panel → Contact)."; return; }
+    if (!waNumber()) { $("#formMsg").textContent = "క్షమించండి, ప్రస్తుతం message పంపలేము. దయచేసి Instagram లో contact చేయండి."; return; }
     window.open(waUrl(msg), "_blank");
     $("#formMsg").textContent = "Thank you! WhatsApp open అవుతోంది…";
   };
