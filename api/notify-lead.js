@@ -75,6 +75,7 @@ function thankYouHtml(lead, links) {
   <div style="margin:0;padding:28px 12px;background:#FCE4EC;font-family:'Noto Sans Telugu','Poppins',Arial,sans-serif">
     <div style="max-width:540px;margin:auto;background:#ffffff;border-radius:26px;overflow:hidden;box-shadow:0 14px 40px rgba(136,14,79,.18)">
       <div style="background:#AD1457;background:linear-gradient(135deg,#880E4F 0%,#C2185B 45%,#EC407A 100%);padding:30px 24px 32px;text-align:center;color:#ffffff">
+        <div style="display:inline-block;width:58px;height:58px;line-height:58px;border-radius:50%;background:#ffffff;color:#C2185B;font-weight:800;font-size:21px;font-family:Georgia,serif;margin-bottom:10px">SJ</div>
         <div style="font-size:26px;font-weight:700;font-family:Georgia,'Playfair Display',serif;letter-spacing:.5px">Shivaajyothi.Ai</div>
         <div style="font-size:12px;letter-spacing:3px;opacity:.9;margin-top:4px">DIGITAL MARKETER · HANAMKONDA</div>
       </div>
